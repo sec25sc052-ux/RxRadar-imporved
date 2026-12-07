@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="RxRadar - Hospital medicine inventory and supply intelligence dashboard.">
+  <title>RxRadar | MediCare Central Hospital</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- LOGIN PAGE -->
+  <section id="loginPage" class="login-page">
+    <div class="login-card">
+      <h1>RxRadar</h1>
+      <p>AI-Powered Medicine Supply Intelligence</p>
+      <h2>Hospital Login</h2>
+
+      <form id="loginForm">
+        <label for="loginEmail">Email Address</label>
+        <input type="email" id="loginEmail" placeholder="Enter email" required>
+
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword"
+          placeholder="Minimum 6 characters" minlength="6" required>
+
+        <button type="submit">Login to Dashboard</button>
+      </form>
+      <p class="small-note">Demo prototype — not real hospital authentication.</p>
+    </div>
+  </section>
+
+  <!-- DASHBOARD PAGE -->
+  <main id="dashboardPage" class="dashboard-page" hidden>
+
+    <header class="main-header">
+      <div>
+        <h1>RxRadar</h1>
+        <p>MediCare Central Hospital</p>
+      </div>
+      <button type="button" id="logoutBtn" class="logout-btn">Logout</button>
+    </header>
+
+    <section class="welcome-section">
+      <h2>Hospital Inventory Dashboard</h2>
+      <p>Monitor medicine availability, stock levels and expiry alerts.</p>
+    </section>
+
+    <!-- DASHBOARD STATISTICS -->
+    <section class="stats-grid">
+      <article class="stat-card">
+        <h3>Total Medicines</h3>
+        <p id="totalMedicines">0</p>
+      </article>
+
+      <article class="stat-card">
+        <h3>Low Stock</h3>
+        <p id="lowStockCount">0</p>
+      </article>
+
+      <article class="stat-card">
+        <h3>Near Expiry</h3>
+        <p id="nearExpiryCount">0</p>
+      </article>
+
+      <article class="stat-card">
+        <h3>Surplus Stock</h3>
+        <p id="surplusCount">0</p>
+      </article>
+    </section>
+
+    <!-- ALERTS -->
+    <section class="panel">
+      <div class="section-heading">
+        <h2>Inventory Alerts</h2>
+        <span id="alertCount">0 alerts</span>
+      </div>
+      <div id="alertList" aria-live="polite"></div>
+    </section>
+
+    <!-- ADD / EDIT MEDICINE -->
+    <section class="panel">
+      <h2>Add or Update Medicine</h2>
+
+      <form id="medicineForm">
+        <input type="hidden" id="editMedicineId">
+
+        <div class="form-grid">
+          <div>
+            <label for="medicineName">Medicine Name</label>
+            <input type="text" id="medicineName"
+              placeholder="Example: Paracetamol" required maxlength="80">
+          </div>
+
+          <div>
+            <label for="facilityName">Hospital Facility</label>
+            <select id="facilityName" required>
+              <option value="">Select facility</option>
+              <option value="Facility A">Facility A</option>
+              <option value="Facility B">Facility B</option>
+              <option value="Facility C">Facility C</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="stockQuantity">Available Stock</label>
+            <input type="number" id="stockQuantity"
+              min="0" max="1000000" required>
+          </div>
+
+          <div>
+            <label for="minimumStock">Minimum Stock Level</label>
+            <input type="number" id="minimumStock"
+              min="1" max="1000000" value="10" required>
+          </div>
+
+          <div>
+            <label for="expiryDate">Expiry Date</label>
+            <input type="date" id="expiryDate" required>
+          </div>
+
+          <div>
+            <label for="batchNumber">Batch Number</label>
+            <input type="text" id="batchNumber"
+              placeholder="Enter batch number" maxlength="40">
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button type="submit" id="saveMedicineBtn">Add Medicine</button>
+          <button type="button" id="cancelEditBtn" hidden>Cancel Edit</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- MEDICINE INVENTORY -->
+    <section class="panel">
+      <div class="section-heading">
+        <h2>Medicine Inventory</h2>
+        <button type="button" id="exportBtn">Export CSV</button>
+      </div>
+
+      <div class="filter-row">
+        <input type="search" id="searchInput"
+          placeholder="Search medicines or facilities...">
+
+        <select id="statusFilter">
+          <option value="all">All Stock Status</option>
+          <option value="low">Low Stock</option>
+          <option value="normal">Normal Stock</option>
+          <option value="surplus">Surplus Stock</option>
+          <option value="expired">Expired</option>
+          <option value="near">Near Expiry</option>
+        </select>
+      </div>
+
+      <p id="tableSummary" aria-live="polite"></p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Medicine</th>
+              <th>Facility</th>
+              <th>Stock</th>
+              <th>Minimum</th>
+              <th>Expiry</th>
+              <th>Batch</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="medicineTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- STOCK TRANSFER RECOMMENDATIONS -->
+    <section class="panel">
+      <h2>Smart Stock Transfer Suggestions</h2>
+      <p>Identify possible transfers between facilities based on stock availability.</p>
+      <button type="button" id="recommendBtn">Generate Recommendations</button>
+      <div id="recommendations" aria-live="polite"></div>
+    </section>
+
+    <!-- FACILITY ANALYTICS -->
+    <section class="panel">
+      <h2>Facility-wise Inventory Analytics</h2>
+      <div id="facilityAnalytics"></div>
+    </section>
+
+    <!-- CHATBOT -->
+    <section class="panel">
+      <h2>RxRadar Inventory Assistant</h2>
+      <p>Ask questions about your current demo inventory.</p>
+
+      <div id="chatBox" class="chat-box" aria-live="polite">
+        <p class="bot-message">Hello! Ask me about low stock, expiry alerts or available medicines.</p>
+      </div>
+
+      <form id="chatForm" class="chat-form">
+        <input type="text" id="chatInput"
+          placeholder="Ask about medicine stock..." maxlength="300" required>
+        <button type="submit">Send</button>
+      </form>
+      <p class="small-note">Rule-based demo assistant; not a real AI medical advisor.</p>
+    </section>
+
+    <!-- SYSTEM TESTING -->
+    <section class="panel">
+      <h2>System Self-Test</h2>
+      <p>Run basic checks on inventory validation and stock calculations.</p>
+      <button type="button" id="runTestsBtn">Run System Tests</button>
+      <div id="testResults" aria-live="polite"></div>
+    </section>
+
+    <footer>
+      <p>RxRadar | MediCare Central Hospital</p>
+      <p>Academic prototype. Verify inventory and expiry information with authorised hospital staff.</p>
+    </footer>
+
+  </main>
+</body>
+</html>
